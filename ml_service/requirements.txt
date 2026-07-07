@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pandas
+scikit-learn
+xgboost
+shap
+joblib
+numpy
+pydantic
+statsmodels
+scipy
+python-dateutil

@@ -1,0 +1,23 @@
+{
+  "2024_25": {
+    "wheat": 2275,
+    "rice": 2183,
+    "maize": 2090,
+    "soybean": 4892,
+    "groundnut": 6377,
+    "cotton_long": 7521,
+    "cotton_medium": 7121,
+    "cotton": 7121,
+    "onion": 800,
+    "tomato": 600,
+    "potato": 700,
+    "tur_arhar": 7550,
+    "moong": 8682,
+    "urad": 7400,
+    "sunflower": 7280,
+    "mustard": 5650,
+    "jowar": 3371,
+    "bajra": 2625
+  },
+  "source": "Ministry of Agriculture, Government of India"
+}

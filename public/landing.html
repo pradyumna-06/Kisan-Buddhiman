@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KisanBuddhiमान — AI Price Intelligence for Indian Farmers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green-dark: #1a3d2b; --green-mid: #2d6a4f; --green-light: #4CAF50;
+      --saffron: #f4a832; --saffron-dark: #e07b00; --cream: #fafaf7;
+      --white: #ffffff; --text: #1a1a1a; --text-muted: #6b7280;
+      --radius: 16px; --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--text); overflow-x: hidden; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── NAV ── */
+    .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2rem; background: rgba(26,61,43,0.95);
+      backdrop-filter: blur(12px); }
+    .nav-logo { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.2rem; color: white; }
+    .nav-logo span { color: var(--saffron); }
+    .nav-links { display: flex; gap: 1rem; align-items: center; }
+    .nav-links a { color: rgba(255,255,255,0.8); font-size: 0.9rem; font-weight: 500;
+      padding: 0.4rem 1rem; border-radius: 8px; transition: all 0.2s; }
+    .nav-links a:hover { background: rgba(255,255,255,0.1); color: white; }
+    .btn-nav-cta { background: var(--saffron) !important; color: var(--green-dark) !important;
+      font-weight: 700 !important; }
+    .btn-nav-cta:hover { background: var(--saffron-dark) !important; }
+
+    /* ── HERO ── */
+    .hero { min-height: 100vh; padding-top: 80px;
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 55%, #3a7d44 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 6rem 2rem 4rem; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(244,168,50,0.15) 0%, transparent 60%); }
+    .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 20px; padding: 0.4rem 1rem; font-size: 0.8rem; color: rgba(255,255,255,0.9);
+      margin-bottom: 1.5rem; position: relative; }
+    .hero h1 { font-family: 'Poppins', sans-serif; font-size: clamp(2.2rem, 6vw, 4.2rem);
+      font-weight: 900; color: white; line-height: 1.1; margin-bottom: 1rem; position: relative; }
+    .hero h1 span { color: var(--saffron); }
+    .hero-tagline { font-size: clamp(1rem, 2.5vw, 1.25rem); color: rgba(255,255,255,0.82);
+      max-width: 680px; line-height: 1.6; margin-bottom: 2.5rem; position: relative; }
+    .hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+    .btn-hero-primary { background: var(--saffron); color: var(--green-dark); font-family: 'Poppins', sans-serif;
+      font-weight: 700; font-size: 1.05rem; padding: 0.9rem 2.2rem; border-radius: 12px;
+      border: none; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 20px rgba(244,168,50,0.4); }
+    .btn-hero-primary:hover { background: var(--saffron-dark); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(244,168,50,0.5); }
+    .btn-hero-outline { background: transparent; color: white; font-family: 'Poppins', sans-serif;
+      font-weight: 600; font-size: 1.05rem; padding: 0.9rem 2.2rem; border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.5); cursor: pointer; transition: all 0.2s; }
+    .btn-hero-outline:hover { background: rgba(255,255,255,0.1); border-color: white; }
+
+    /* Floating crop emojis */
+    .floaters { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .floater { position: absolute; font-size: 2rem; opacity: 0.18; animation: float 8s ease-in-out infinite; }
+    .floater:nth-child(1) { top: 15%; left: 8%;  animation-delay: 0s;   font-size: 2.5rem; }
+    .floater:nth-child(2) { top: 60%; left: 5%;  animation-delay: 1.5s; font-size: 1.8rem; }
+    .floater:nth-child(3) { top: 25%; right: 8%; animation-delay: 0.8s; font-size: 2.2rem; }
+    .floater:nth-child(4) { top: 70%; right: 6%; animation-delay: 2.2s; font-size: 2rem; }
+    .floater:nth-child(5) { top: 45%; left: 12%; animation-delay: 3s;   font-size: 1.6rem; }
+    .floater:nth-child(6) { top: 80%; right: 15%;animation-delay: 1s;   font-size: 2.4rem; }
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      33%      { transform: translateY(-18px) rotate(5deg); }
+      66%      { transform: translateY(8px) rotate(-3deg); }
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar { background: var(--saffron); padding: 1rem 2rem;
+      display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; }
+    .stat-item { text-align: center; }
+    .stat-num { font-family: 'Poppins', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--green-dark); }
+    .stat-lbl { font-size: 0.78rem; font-weight: 600; color: var(--green-dark); opacity: 0.8; }
+
+    /* ── FEATURES ── */
+    .section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+    .section-title { font-family: 'Poppins', sans-serif; font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800; text-align: center; color: var(--green-dark); margin-bottom: 0.75rem; }
+    .section-sub { text-align: center; color: var(--text-muted); font-size: 1rem; margin-bottom: 3rem; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .feature-card { background: white; border-radius: var(--radius); padding: 1.75rem;
+      box-shadow: var(--shadow); border: 1px solid #e5e7eb; transition: transform 0.2s, box-shadow 0.2s; }
+    .feature-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0,0,0,0.14); }
+    .feature-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+    .feature-title { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1.05rem;
+      color: var(--green-dark); margin-bottom: 0.5rem; }
+    .feature-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* ── HOW IT WORKS ── */
+    .how-section { background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      padding: 5rem 2rem; text-align: center; }
+    .how-section .section-title { color: white; }
+    .how-section .section-sub { color: rgba(255,255,255,0.75); }
+    .steps-grid { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+    .step-card { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: var(--radius); padding: 2rem 1.5rem; flex: 1; min-width: 220px; max-width: 260px; }
+    .step-num { width: 44px; height: 44px; background: var(--saffron); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.1rem;
+      color: var(--green-dark); margin: 0 auto 1rem; }
+    .step-title { font-family: 'Poppins', sans-serif; font-weight: 700; color: white; margin-bottom: 0.5rem; }
+    .step-desc { font-size: 0.85rem; color: rgba(255,255,255,0.75); line-height: 1.5; }
+
+    /* ── CTA SECTION ── */
+    .cta-section { padding: 5rem 2rem; text-align: center; background: var(--cream); }
+    .cta-card { background: white; border-radius: 24px; padding: 3rem 2rem;
+      max-width: 600px; margin: 0 auto; box-shadow: var(--shadow); border: 1px solid #e5e7eb; }
+    .cta-card h2 { font-family: 'Poppins', sans-serif; font-size: 1.8rem; font-weight: 800;
+      color: var(--green-dark); margin-bottom: 0.75rem; }
+    .cta-card p { color: var(--text-muted); margin-bottom: 2rem; }
+    .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-cta-green { background: var(--green-dark); color: white; font-family: 'Poppins', sans-serif;
+      font-weight: 700; padding: 0.85rem 2rem; border-radius: 10px; border: none; cursor: pointer;
+      font-size: 1rem; transition: all 0.2s; }
+    .btn-cta-green:hover { background: var(--green-mid); transform: translateY(-2px); }
+    .btn-cta-outline { background: transparent; color: var(--green-dark); font-family: 'Poppins', sans-serif;
+      font-weight: 600; padding: 0.85rem 2rem; border-radius: 10px;
+      border: 2px solid var(--green-dark); cursor: pointer; font-size: 1rem; transition: all 0.2s; }
+    .btn-cta-outline:hover { background: var(--green-dark); color: white; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--green-dark); color: rgba(255,255,255,0.75);
+      padding: 2rem; text-align: center; font-size: 0.85rem; }
+    footer a { color: var(--saffron); margin: 0 0.5rem; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 640px) {
+      .nav-links .btn-nav-cta { display: none; }
+      .stats-bar { gap: 1.5rem; }
+      .steps-grid { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">🌾 Kisan<span>Buddhi</span>मान</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="login.html">Login</a>
+    <a href="signup.html" class="btn-nav-cta">Get Started — Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="floaters">
+    <span class="floater">🌾</span><span class="floater">🌽</span>
+    <span class="floater">🧅</span><span class="floater">🍅</span>
+    <span class="floater">🌱</span><span class="floater">🫘</span>
+  </div>
+  <div class="hero-badge">🇮🇳 Built for Indian Farmers · Maharashtra-First</div>
+  <h1>KisanBuddhiमान<br><span>AI Price Intelligence</span></h1>
+  <p class="hero-tagline">Know When to Sell, Where to Sell, How Much to Earn — powered by ML models trained on 1M+ AGMARKNET price records</p>
+  <div class="hero-cta">
+    <a href="signup.html"><button class="btn-hero-primary">🚀 Get Started — Free</button></a>
+    <a href="login.html"><button class="btn-hero-outline">Login to Dashboard</button></a>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">15+</div><div class="stat-lbl">Crops Covered</div></div>
+  <div class="stat-item"><div class="stat-num">50+</div><div class="stat-lbl">Mandis Tracked</div></div>
+  <div class="stat-item"><div class="stat-num">1M+</div><div class="stat-lbl">Price Records</div></div>
+  <div class="stat-item"><div class="stat-num">Real-time</div><div class="stat-lbl">MSP Protection</div></div>
+</div>
+
+<!-- FEATURES -->
+<div id="features">
+  <div class="section">
+    <div class="section-title">Everything a Farmer Needs to Decide</div>
+    <div class="section-sub">AI-powered tools trained on real AGMARKNET data — no guesswork</div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <div class="feature-title">AI Price Forecast</div>
+        <div class="feature-desc">Predict crop prices 4–8 weeks ahead using XGBoost & SARIMAX models trained on 2024–25 AGMARKNET data with confidence bands.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⏰</div>
+        <div class="feature-title">Smart Sell Timing</div>
+        <div class="feature-desc">Know the exact week to sell for maximum profit. AI compares storage costs vs expected price gains with risk scoring.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏪</div>
+        <div class="feature-title">Mandi Intelligence</div>
+        <div class="feature-desc">Compare 50+ mandis across Maharashtra & India. GPS-based nearest mandi finder with full APMC fee, transport & hamali breakdown.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌦️</div>
+        <div class="feature-title">Weather Impact Analysis</div>
+        <div class="feature-desc">Live weather from Open-Meteo API. Understand how rainfall and temperature affect your crop price with shock probability scores.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <div class="feature-title">Profit & Risk Dashboard</div>
+        <div class="feature-desc">Full profit breakdown including transport, storage, APMC fees, and hamali. Compare sell-now vs sell-later scenarios instantly.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">Explainable AI (XAI)</div>
+        <div class="feature-desc">SHAP-based transparency — understand WHY the AI made each prediction. Every recommendation comes with plain-language reasoning.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div id="how" class="how-section">
+  <div class="section-title">How It Works</div>
+  <div class="section-sub" style="color:rgba(255,255,255,0.75);margin-bottom:3rem">Three simple steps to smarter selling decisions</div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-title">Select Crop & Location</div>
+      <div class="step-desc">Choose your crop and allow GPS access. KisanBuddhiमान auto-fetches your soil profile, weather, and nearest mandis.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-title">AI Analyzes 1M+ Records</div>
+      <div class="step-desc">Our ML models process historical AGMARKNET prices, seasonal patterns, arrival data, and weather signals in seconds.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-title">Get Actionable Advice</div>
+      <div class="step-desc">Receive clear SELL / HOLD / STORE recommendations with full profit breakdown, risk score, and Hindi/Marathi explanations.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-card">
+    <h2>Start Making Smarter Decisions Today</h2>
+    <p>Free to use. No app download needed. Works on any phone or computer.</p>
+    <div class="cta-btns">
+      <a href="signup.html"><button class="btn-cta-green">🌾 Create Free Account</button></a>
+      <a href="login.html"><button class="btn-cta-outline">Login</button></a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>Built for Indian Farmers 🇮🇳 | Data: AGMARKNET | © 2025 KisanBuddhiमान</p>
+  <p style="margin-top:0.5rem">
+    <a href="login.html">Login</a> |
+    <a href="signup.html">Sign Up</a> |
+    <a href="https://agmarknet.gov.in" target="_blank">AGMARKNET</a>
+  </p>
+</footer>
+
+</body>
+</html>

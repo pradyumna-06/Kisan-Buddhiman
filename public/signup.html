@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — KisanBuddhiमान</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --green: #1B5E20; --green-mid: #2E7D32; --saffron: #FF8F00; --cream: #FAFAFA; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); min-height: 100vh; display: flex; }
+    .auth-layout { display: flex; width: 100%; min-height: 100vh; }
+    .auth-sidebar { width: 340px; background: linear-gradient(180deg, var(--green) 0%, #0a3d0a 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 3rem 2rem; color: white; flex-shrink: 0; }
+    .auth-sidebar .logo { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .auth-sidebar .logo span { color: var(--saffron); }
+    .auth-sidebar .tagline { font-size: 0.85rem; opacity: 0.75; text-align: center; line-height: 1.5; }
+    .auth-sidebar .crop-icons { font-size: 2.5rem; margin-bottom: 1.5rem; letter-spacing: 0.5rem; }
+    .auth-sidebar .benefits { margin-top: 2rem; list-style: none; }
+    .auth-sidebar .benefits li { font-size: 0.82rem; opacity: 0.85; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
+    .auth-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .auth-card { background: white; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 420px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.10); border: 1px solid #e5e7eb; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--green);
+      font-size: 0.82rem; font-weight: 600; margin-bottom: 1.5rem; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .auth-title { font-family: 'Poppins', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--green); margin-bottom: 0.25rem; }
+    .auth-sub { font-size: 0.88rem; color: #6b7280; margin-bottom: 2rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: #374151; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    .form-group input { width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #d1d5db;
+      border-radius: 10px; font-size: 0.95rem; font-family: 'Inter', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+    .form-group input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(27,94,32,0.12); }
+    .btn-submit { width: 100%; padding: 0.85rem; background: var(--saffron); color: var(--green);
+      font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1rem;
+      border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; margin-top: 0.5rem; }
+    .btn-submit:hover { background: #e07b00; transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .auth-redirect { text-align: center; font-size: 0.88rem; color: #6b7280; margin-top: 1.25rem; }
+    .auth-redirect a { color: var(--green); font-weight: 600; }
+    .msg-box { border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.85rem; margin-top: 1rem; display: none; }
+    .msg-box.success { background: #dcfce7; color: #166534; display: block; }
+    .msg-box.error   { background: #fee2e2; color: #991b1b; display: block; }
+    @media (max-width: 640px) { .auth-sidebar { display: none; } .auth-card { padding: 2rem 1.5rem; } }
+  </style>
+</head>
+<body>
+<div class="auth-layout">
+  <div class="auth-sidebar">
+    <div class="crop-icons">🌾🌽🌱</div>
+    <div class="logo">Kisan<span>Buddhi</span>मान</div>
+    <div class="tagline">Join thousands of farmers making smarter selling decisions with AI</div>
+    <ul class="benefits">
+      <li>✅ Free AI price predictions</li>
+      <li>✅ GPS-based nearest mandi finder</li>
+      <li>✅ MSP protection alerts</li>
+      <li>✅ Hindi & Marathi support</li>
+      <li>✅ No app download needed</li>
+    </ul>
+  </div>
+  <div class="auth-main">
+    <div class="auth-card">
+      <a href="landing.html" class="back-link">← Back to Home</a>
+      <div class="auth-title">Create Account 🌾</div>
+      <div class="auth-sub">Join the AI-driven farming revolution — free forever</div>
+      <form id="signupForm">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" required placeholder="e.g. Raju Patil" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" required placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="Min. 6 characters" autocomplete="new-password" minlength="6" />
+        </div>
+        <button type="submit" class="btn-submit" id="signupBtn">🚀 Create Free Account</button>
+      </form>
+      <div class="auth-redirect">Already have an account? <a href="login.html">Login here</a></div>
+      <div class="msg-box" id="msgBox"></div>
+    </div>
+  </div>
+</div>
+<script>
+  document.getElementById('signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('signupBtn');
+    const box = document.getElementById('msgBox');
+    btn.disabled = true; btn.textContent = 'Creating account...';
+    box.className = 'msg-box'; box.textContent = '';
+    try {
+      const res = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('name').value,
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        box.className = 'msg-box success';
+        box.textContent = '✅ ' + data.message + ' Redirecting to login...';
+        setTimeout(() => window.location.href = 'login.html?registered=1', 1200);
+      } else {
+        box.className = 'msg-box error';
+        box.textContent = '❌ ' + data.message;
+        btn.disabled = false; btn.textContent = '🚀 Create Free Account';
+      }
+    } catch {
+      box.className = 'msg-box error';
+      box.textContent = '❌ Server error. Please try again.';
+      btn.disabled = false; btn.textContent = '🚀 Create Free Account';
+    }
+  });
+</script>
+</body>
+</html>

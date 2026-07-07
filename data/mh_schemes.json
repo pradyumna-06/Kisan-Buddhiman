@@ -1,0 +1,44 @@
+{
+  "schemes": [
+    {
+      "name": "PM-KISAN",
+      "marathi": "पीएम किसान",
+      "benefit": "₹6,000/year direct income support in 3 installments",
+      "eligibility": "All small/marginal farmers with cultivable land",
+      "apply_url": "https://pmkisan.gov.in",
+      "icon": "💰"
+    },
+    {
+      "name": "Magel Tyala Shet Tale (Farm Pond)",
+      "marathi": "मागेल त्याला शेत तळे",
+      "benefit": "Subsidy for farm pond construction for water storage & irrigation",
+      "eligibility": "Maharashtra farmers with own land",
+      "apply_url": "https://krishi.maharashtra.gov.in",
+      "icon": "💧"
+    },
+    {
+      "name": "Maharashtra Crop Insurance (PMFBY)",
+      "marathi": "पीक विमा योजना",
+      "benefit": "Crop loss compensation — farmer premium as low as 1.5–2%",
+      "eligibility": "All farmers growing notified crops in Maharashtra",
+      "apply_url": "https://pmfby.gov.in",
+      "icon": "🛡️"
+    },
+    {
+      "name": "Vasantrao Naik Sheti Swavalamban Mission",
+      "marathi": "वसंतराव नाईक शेती स्वावलंबन मिशन",
+      "benefit": "Drip/sprinkler irrigation subsidy for drought-prone Vidarbha & Marathwada",
+      "eligibility": "Vidarbha and Marathwada farmers",
+      "apply_url": "https://mahaagri.gov.in",
+      "icon": "🌱"
+    },
+    {
+      "name": "Namo Shetkari Mahasanman Nidhi",
+      "marathi": "नमो शेतकरी महासन्मान निधी",
+      "benefit": "Additional ₹6,000/year (Maharashtra state top-up to PM-KISAN = total ₹12,000/year)",
+      "eligibility": "Maharashtra farmers enrolled in PM-KISAN",
+      "apply_url": "https://krishi.maharashtra.gov.in",
+      "icon": "🏛️"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "rice":      { "peak_arrival_months": [10, 11, 12] },
+  "wheat":     { "peak_arrival_months": [4, 5] },
+  "onion":     { "peak_arrival_months": [2, 3, 4, 11, 12] },
+  "tomato":    { "peak_arrival_months": [12, 1, 2, 6, 7] },
+  "soybean":   { "peak_arrival_months": [10, 11] },
+  "cotton":    { "peak_arrival_months": [11, 12, 1] },
+  "maize":     { "peak_arrival_months": [10, 11, 4] },
+  "groundnut": { "peak_arrival_months": [11, 12, 4] }
+}

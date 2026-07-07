@@ -1,0 +1,9 @@
+node_modules/
+*.log
+.vscode/
+__pycache__/
+*.pyc
+*.pkl
+*.ipynb_checkpoints/
+*.env
+.DS_Store

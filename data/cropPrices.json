@@ -1,0 +1,210 @@
+{
+  "users": [
+    {
+      "email": "farmer@example.com",
+      "password": "$2b$10$7lS5gNY2yQElBs2tGHYYfOfBRZVu7cd8kcT/Pk/HxQvGWlZGXDvz2",
+      "name": "Raju Farmer"
+    },
+    {
+      "email": "pradyumnaakadam2006@gmail.com",
+      "password": "$2b$10$uNnykB/kU1/lpf8XTeAfquO5EXm90lTgQAJhYEFitzR6vDmZgUlP6",
+      "name": "Pradyumna Kadam"
+    },
+    {
+      "email": "aniket@gmail.com",
+      "password": "$2b$10$Z581hN0qFMqRCb5kfGgT6esAWwnoLpqFYUq4cRUveAXBRStA4zese",
+      "name": "Aniket Kadam"
+    },
+    {
+      "email": "aniketkadam0708@gmail.com",
+      "password": "$2b$10$oFNQCHhaeb1DQzdMnHkGB.3AOda8yH/lEaT9j3LyxSdfTLiaaIw8q",
+      "name": "Aniket kadam"
+    },
+    {
+      "email": "abhishekkadam026@gmail.com",
+      "password": "$2b$10$PkAxlwLxtFaDaTVlHRhwjO4ip4sV4fLkgCUc1uhi/qtaYFOwfY7im",
+      "name": "Abhishek kadam"
+    },
+    {
+      "email": "test_farmer@example.com",
+      "password": "$2b$10$EUx.fOnVoMjmKighHUhJ5uW0nfEjjxufw1b9EhfQAleEeq07rzV2W",
+      "name": "Test Farmer"
+    }
+  ],
+  "crops": [
+    "Onion",
+    "Tomato",
+    "Rice",
+    "Wheat",
+    "Soybean",
+    "Groundnut",
+    "Cotton",
+    "Maize"
+  ],
+  "historicalPrices": {
+    "Onion": [
+      1500,
+      1600,
+      1550,
+      1700,
+      1800,
+      1900,
+      2000,
+      2100
+    ],
+    "Tomato": [
+      800,
+      850,
+      950,
+      1100,
+      1050,
+      1200,
+      1300,
+      1400
+    ],
+    "Rice": [
+      2500,
+      2520,
+      2550,
+      2580,
+      2600,
+      2650,
+      2680,
+      2700
+    ],
+    "Wheat": [
+      2100,
+      2120,
+      2130,
+      2150,
+      2180,
+      2200,
+      2220,
+      2250
+    ],
+    "Soybean": [
+      3500,
+      3550,
+      3600,
+      3680,
+      3700,
+      3750,
+      3800,
+      3850
+    ],
+    "Groundnut": [
+      4500,
+      4520,
+      4580,
+      4600,
+      4650,
+      4700,
+      4800,
+      4850
+    ],
+    "Cotton": [
+      5500,
+      5600,
+      5650,
+      5700,
+      5800,
+      5900,
+      6000,
+      6100
+    ],
+    "Maize": [
+      1800,
+      1820,
+      1840,
+      1850,
+      1880,
+      1900,
+      1920,
+      1950
+    ]
+  },
+  "mandis": [
+    {
+      "name": "Nashik Mandi",
+      "location": "Maharashtra",
+      "premium": 300,
+      "crops": [
+        "Onion",
+        "Tomato",
+        "Soybean"
+      ]
+    },
+    {
+      "name": "Lasalgaon Mandi",
+      "location": "Maharashtra",
+      "premium": 400,
+      "crops": [
+        "Onion"
+      ]
+    },
+    {
+      "name": "Amritsar Mandi",
+      "location": "Punjab",
+      "premium": 150,
+      "crops": [
+        "Wheat",
+        "Rice",
+        "Maize"
+      ]
+    },
+    {
+      "name": "Indore Mandi",
+      "location": "Madhya Pradesh",
+      "premium": 250,
+      "crops": [
+        "Soybean",
+        "Wheat"
+      ]
+    },
+    {
+      "name": "Rajkot Mandi",
+      "location": "Gujarat",
+      "premium": 200,
+      "crops": [
+        "Groundnut",
+        "Cotton"
+      ]
+    }
+  ],
+  "cropSuggestions": [
+    {
+      "crop": "Soybean",
+      "profit": "High",
+      "suitableFor": [
+        "Onion",
+        "Wheat",
+        "Cotton"
+      ]
+    },
+    {
+      "crop": "Groundnut",
+      "profit": "Medium",
+      "suitableFor": [
+        "Tomato",
+        "Cotton",
+        "Maize"
+      ]
+    },
+    {
+      "crop": "Wheat",
+      "profit": "Stable",
+      "suitableFor": [
+        "Rice",
+        "Soybean"
+      ]
+    },
+    {
+      "crop": "Onion",
+      "profit": "High-Risk",
+      "suitableFor": [
+        "Tomato",
+        "Maize"
+      ]
+    }
+  ]
+}

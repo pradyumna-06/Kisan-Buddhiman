@@ -1,0 +1,9 @@
+@echo off
+echo Starting Node.js Backend...
+start cmd /k "npm start"
+
+echo Starting Python ML Microservice...
+start cmd /k "cd ml_service && py app.py"
+
+echo Both services are starting...
+echo Access the dashboard at http://localhost:3000/login.html

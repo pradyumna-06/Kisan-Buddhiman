@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — KisanBuddhiमान</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dashboard-body">
+
+  <!-- ── Sidebar ───────────────────────────────────────────────── -->
+  <nav class="sidebar">
+    <h2 class="logo">🌾 KisanBuddhiमान</h2>
+
+    <a href="#" class="nav-item active" data-target="view-dashboard">
+      <span>🏠</span> Dashboard
+    </a>
+    <a href="#" class="nav-item" data-target="view-my-crops">
+      <span>🌱</span> My Crops
+    </a>
+    <a href="#" class="nav-item" data-target="view-market-insights">
+      <span>📈</span> Market Insights
+    </a>
+    <a href="#" class="nav-item" data-target="view-settings">
+      <span>⚙️</span> Settings
+    </a>
+
+    <a href="#" id="logoutBtn" class="nav-item logout" style="margin-top: auto; margin-bottom: 12px;">
+      <span>⏻</span> Logout
+    </a>
+  </nav>
+
+  <!-- ── Main Content ──────────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- ══ Dashboard Tab ══ -->
+    <div id="view-dashboard" class="tab-view active">
+
+      <!-- Header -->
+      <header class="header">
+        <div class="user-greeting">
+          <h1 id="greetingName">Welcome, Farmer! 👋</h1>
+          <p>Ready to plan your next harvest?</p>
+        </div>
+
+        <!-- Crop Selector -->
+        <div class="crop-selector">
+          <div class="input-group" style="margin-bottom:0">
+            <label>Crop</label>
+            <select id="cropSelect" class="form-control">
+              <option value="">Select a crop...</option>
+            </select>
+          </div>
+          <div class="input-group" style="margin-bottom:0">
+            <label>Mandi (Optional)</label>
+            <select id="mandiSelect" class="form-control">
+              <option value="">Select Mandi</option>
+              <option value="nashik">Nashik</option>
+              <option value="pune">Pune</option>
+              <option value="lasalgaon">Lasalgaon</option>
+              <option value="indore">Indore</option>
+              <option value="amritsar">Amritsar</option>
+            </select>
+          </div>
+          <div class="input-group" style="margin-bottom:0">
+            <label>Fertilizer (Optional)</label>
+            <select id="fertilizerSelect" class="form-control">
+              <option value="">Select Fertilizer</option>
+              <option value="high_n">High Nitrogen (Urea)</option>
+              <option value="high_p">High Phosphorus (DAP)</option>
+              <option value="high_k">High Potassium (MOP)</option>
+              <option value="balanced">Balanced (NPK 19:19:19)</option>
+            </select>
+          </div>
+          <button id="predictBtn">🔮 Predict</button>
+        </div>
+      </header>
+
+      <!-- Dashboard Content -->
+      <div id="dashboardContent" style="display:none">
+
+        <!-- Key Metrics -->
+        <div class="grid-cols-3" style="margin-bottom:18px">
+
+          <div class="card stat-card green">
+            <div class="stat-label">Current Market Price</div>
+            <div class="stat-value" id="currentPrice">₹0</div>
+            <div class="stat-sub">per quintal</div>
+            <div class="stat-icon">💰</div>
+          </div>
+
+          <div class="card stat-card saffron">
+            <div class="stat-label">Predicted Future Price</div>
+            <div class="stat-value" id="predictedPrice" style="color:var(--g400)">₹0</div>
+            <div class="stat-sub" id="predictionDiff">Loading...</div>
+            <div class="stat-icon">🔮</div>
+          </div>
+
+          <div class="card stat-card blue">
+            <div class="stat-label">Best Recommended Mandi</div>
+            <div class="stat-value" style="font-size:1.15rem" id="bestMandiName">Loading...</div>
+            <div class="stat-sub" id="mandiPrice">Price: ₹0</div>
+            <div class="stat-icon">🏪</div>
+          </div>
+
+        </div>
+
+        <!-- Price Chart -->
+        <div class="chart-container">
+          <h3>📊 Price Trend Forecast — Last 8 Periods vs Predicted</h3>
+          <div style="position:relative;height:260px">
+            <canvas id="priceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recommendations & AI Insights -->
+        <div class="recommendations-grid">
+
+          <div class="card" style="height:fit-content">
+            <div class="card-title">🌱 Next Season Planning</div>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px">
+              Based on market trends and your current crop, we suggest planting:
+            </p>
+            <div id="cropSuggestionsBox" class="crop-list"></div>
+          </div>
+
+          <div class="card" style="height:fit-content">
+            <div class="card-title">🏪 Direct Market Access</div>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px">
+              Selling at the recommended mandi can yield higher profits, bypassing traditional middlemen.
+            </p>
+            <div class="mandi-list">
+              <div class="rec-item profit-high">
+                <div>
+                  <strong style="font-size:0.88rem">Direct Sale vs Local Agent</strong><br>
+                  <span style="font-size:0.76rem;color:var(--text-muted)">Increased Profit Margin</span>
+                </div>
+                <strong style="color:var(--g600);font-size:1.1rem">+15–25%</strong>
+              </div>
+            </div>
+            <!-- MSP comparison bars -->
+            <div class="msp-compare" id="mandiMspBars" style="margin-top:14px;display:none">
+              <div class="msp-bar-row">
+                <span class="msp-bar-label">Direct Sale</span>
+                <div class="msp-bar-outer">
+                  <div class="msp-bar-inner msp" id="directSaleBar" style="width:80%"></div>
+                </div>
+                <span class="msp-bar-val" id="directSaleVal">—</span>
+              </div>
+              <div class="msp-bar-row">
+                <span class="msp-bar-label">Via Agent</span>
+                <div class="msp-bar-outer">
+                  <div class="msp-bar-inner current" id="agentSaleBar" style="width:65%"></div>
+                </div>
+                <span class="msp-bar-val" id="agentSaleVal">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Insights — full width -->
+          <div class="card" style="grid-column:1/-1">
+            <div class="card-title">🤖 Explainable AI Insights (SHAP)</div>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px">Why did the AI predict this price?</p>
+            <div id="aiExplanationBox" style="display:flex;gap:9px;flex-wrap:wrap"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" style="text-align:center;padding:4rem;display:none">
+        <div style="font-size:3rem;margin-bottom:16px;animation:pulse 1.2s infinite">🌾</div>
+        <h2 style="color:var(--g800);font-family:var(--font-display)">Analyzing Market Data...</h2>
+        <p style="color:var(--text-muted);margin-top:8px;font-size:0.9rem">Fetching prices and running ML model</p>
+      </div>
+
+    </div>
+    <!-- end Dashboard Tab -->
+
+    <!-- ══ My Crops Tab ══ -->
+    <div id="view-my-crops" class="tab-view">
+      <header class="header">
+        <div class="user-greeting">
+          <h1>My Tracked Crops 🌱</h1>
+          <p>Monitor the crops you are currently growing or planning.</p>
+        </div>
+        <button class="btn btn-primary">+ Add Crop</button>
+      </header>
+
+      <div class="grid-cols-3">
+
+        <div class="card">
+          <div class="card-title">🌾 Wheat</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="color:var(--text-muted)">Status</span>
+              <span class="badge badge-green">Growing Phase</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="color:var(--text-muted)">Expected Harvest</span>
+              <strong>Oct 2026</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="color:var(--text-muted)">Area</span>
+              <strong>2.5 acres</strong>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="arrival-bar-wrap">
+            <div class="arrival-bar-fill low" style="width:65%">Growing</div>
+          </div>
+          <div style="font-size:0.73rem;color:var(--text-muted);margin-top:4px">65% growth progress</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🌾 Rice</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="color:var(--text-muted)">Status</span>
+              <span class="badge badge-saffron">Planning</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="color:var(--text-muted)">Best Plant Time</span>
+              <strong>June 2026</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="color:var(--text-muted)">Area</span>
+              <strong>1.8 acres</strong>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="alert-card caution" style="margin-bottom:0">
+            <div class="alert-icon">⏰</div>
+            <div class="alert-body">
+              <div class="alert-title">Planting Window</div>
+              <div class="alert-msg">Prepare field by end of May for optimal yield</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">➕ Add New Crop</div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px">Track a new crop to get AI recommendations.</p>
+          <div class="form-group mb-12">
+            <label class="form-label">Crop Name</label>
+            <select class="form-control">
+              <option>Select crop...</option>
+              <option>Onion</option><option>Cotton</option><option>Soybean</option>
+              <option>Tomato</option><option>Potato</option><option>Maize</option>
+            </select>
+          </div>
+          <div class="form-group mb-16">
+            <label class="form-label">Area (acres)</label>
+            <input type="number" class="form-control" placeholder="e.g. 2.5">
+          </div>
+          <button class="btn btn-primary btn-full">🌱 Start Tracking</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ Market Insights Tab ══ -->
+    <div id="view-market-insights" class="tab-view">
+      <header class="header">
+        <div class="user-greeting">
+          <h1>Market Insights 📈</h1>
+          <p>Latest news and trends from local mandis.</p>
+        </div>
+        <span class="badge badge-green">● Live</span>
+      </header>
+
+      <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px">
+
+        <!-- News List -->
+        <div class="news-list">
+
+          <div class="news-card">
+            <span class="badge badge-green" style="margin-bottom:7px">Policy</span>
+            <h4>Government Announces MSP Hike for Wheat</h4>
+            <span class="news-date">Today at 10:30 AM</span>
+            <p style="font-size:0.87rem;color:var(--text-muted);line-height:1.5">
+              The Minimum Support Price for wheat has been raised by ₹150 per quintal for the upcoming rabi marketing season, benefiting millions of farmers.
+            </p>
+          </div>
+
+          <div class="news-card">
+            <span class="badge badge-saffron" style="margin-bottom:7px">Trade</span>
+            <h4>Onion Export Ban Lifted</h4>
+            <span class="news-date">Yesterday at 4:15 PM</span>
+            <p style="font-size:0.87rem;color:var(--text-muted);line-height:1.5">
+              Farmers can expect better prices in local mandis like Lasalgaon as international markets open up. Prices expected to rise 12–18% over the next two weeks.
+            </p>
+          </div>
+
+          <div class="news-card">
+            <span class="badge badge-red" style="margin-bottom:7px">Weather</span>
+            <h4>Unseasonal Rains in Maharashtra</h4>
+            <span class="news-date">2 days ago</span>
+            <p style="font-size:0.87rem;color:var(--text-muted);line-height:1.5">
+              Cotton crops might be affected. Suggest early harvesting if mature, to prevent crop damage. Consult your local agricultural office.
+            </p>
+          </div>
+
+          <div class="news-card">
+            <span class="badge badge-blue" style="margin-bottom:7px">Scheme</span>
+            <h4>PM-KISAN 17th Installment Released</h4>
+            <span class="news-date">3 days ago</span>
+            <p style="font-size:0.87rem;color:var(--text-muted);line-height:1.5">
+              The government has credited ₹2,000 to eligible farmers' bank accounts. Check your account or the PM-KISAN portal to confirm receipt.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- Price Quick Panel -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+
+          <div class="card">
+            <div class="card-title">📊 Today's Key Prices</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                <span style="font-size:0.85rem;font-weight:600">🧅 Onion</span>
+                <div style="text-align:right">
+                  <div style="font-weight:700;color:var(--g800)">₹1,850</div>
+                  <div class="trend-up" style="font-size:0.72rem">▲ +3.2%</div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                <span style="font-size:0.85rem;font-weight:600">🌾 Wheat</span>
+                <div style="text-align:right">
+                  <div style="font-weight:700;color:var(--g800)">₹2,275</div>
+                  <div class="trend-up" style="font-size:0.72rem">▲ +1.8%</div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                <span style="font-size:0.85rem;font-weight:600">🍅 Tomato</span>
+                <div style="text-align:right">
+                  <div style="font-weight:700;color:var(--g800)">₹1,120</div>
+                  <div class="trend-down" style="font-size:0.72rem">▼ -2.1%</div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0">
+                <span style="font-size:0.85rem;font-weight:600">🫘 Soybean</span>
+                <div style="text-align:right">
+                  <div style="font-weight:700;color:var(--g800)">₹4,350</div>
+                  <div class="trend-stable" style="font-size:0.72rem">→ 0.0%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="background:linear-gradient(135deg,var(--g50),#fff);border-color:var(--g100)">
+            <div class="card-title">🌦️ Weather Brief</div>
+            <div class="wx-grid" style="grid-template-columns:repeat(2,1fr)">
+              <div class="wx-item"><span style="font-size:1.2rem">32°C</span><label>Temp</label></div>
+              <div class="wx-item"><span style="font-size:1.2rem">68%</span><label>Humidity</label></div>
+              <div class="wx-item"><span style="font-size:1.2rem">0mm</span><label>Rain</label></div>
+              <div class="wx-item"><span style="font-size:1.2rem">12km/h</span><label>Wind</label></div>
+            </div>
+            <div class="wx-alert ok" style="margin-top:10px">☀️ Clear skies — good for harvest activities</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ Settings Tab ══ -->
+    <div id="view-settings" class="tab-view">
+      <header class="header">
+        <div class="user-greeting">
+          <h1>Profile Settings ⚙️</h1>
+          <p>Manage your account and preferences.</p>
+        </div>
+      </header>
+
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;max-width:900px">
+
+        <div class="card settings-form">
+          <div class="card-title">👤 Personal Info</div>
+          <div class="input-group">
+            <label>Full Name</label>
+            <input type="text" id="settingsName" class="form-control" value="Farmer">
+          </div>
+          <div class="input-group">
+            <label>Phone Number</label>
+            <input type="tel" class="form-control" value="+91 9876543210">
+          </div>
+          <div class="input-group">
+            <label>Primary Region / State</label>
+            <select class="form-control">
+              <option>Maharashtra</option>
+              <option>Punjab</option>
+              <option>Madhya Pradesh</option>
+              <option>Gujarat</option>
+              <option>Rajasthan</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>District</label>
+            <input type="text" class="form-control" placeholder="e.g. Nashik">
+          </div>
+          <button class="btn btn-primary btn-full" style="margin-top:14px">💾 Save Changes</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+
+          <div class="card">
+            <div class="card-title">🌐 Preferences</div>
+            <div class="input-group">
+              <label>Preferred Language</label>
+              <select class="form-control">
+                <option>English</option>
+                <option>Hindi (हिंदी)</option>
+                <option>Marathi (मराठी)</option>
+              </select>
+            </div>
+            <div class="input-group" style="margin-bottom:0">
+              <label>Default Crop</label>
+              <select class="form-control">
+                <option>Onion</option>
+                <option>Wheat</option>
+                <option>Rice</option>
+                <option>Soybean</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🔔 Notifications</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="toggle-wrap" style="justify-content:space-between">
+                <span style="font-size:0.88rem">Price Alerts</span>
+                <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-wrap" style="justify-content:space-between">
+                <span style="font-size:0.88rem">MSP Warnings</span>
+                <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-wrap" style="justify-content:space-between">
+                <span style="font-size:0.88rem">Weather Alerts</span>
+                <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-wrap" style="justify-content:space-between">
+                <span style="font-size:0.88rem">Government Schemes</span>
+                <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--red-lt);border-color:var(--red)">
+            <div class="card-title" style="color:var(--red-dk)">⚠️ Danger Zone</div>
+            <p style="font-size:0.85rem;color:var(--red-dk);margin-bottom:12px">Permanently delete your account and all data.</p>
+            <button class="btn btn-danger btn-sm">Delete Account</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── Navigation Script ─────────────────────────────────────── -->
+  <script>
+    // Tab navigation
+    document.querySelectorAll('.nav-item[data-target]').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = this.dataset.target;
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const el = document.getElementById(target);
+        if (el) el.classList.add('active');
+        this.classList.add('active');
+      });
+    });
+
+    // Greet with stored name
+    const storedName = localStorage.getItem('userName') || 'Farmer';
+    document.getElementById('greetingName').textContent = `Welcome, ${storedName}! 👋`;
+    const settingsNameEl = document.getElementById('settingsName');
+    if (settingsNameEl) settingsNameEl.value = storedName;
+    settingsNameEl?.closest('form')?.addEventListener('submit', function(e) {
+      e.preventDefault();
+      localStorage.setItem('userName', settingsNameEl.value);
+    });
+
+    // Logout
+    document.getElementById('logoutBtn')?.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (confirm('Log out?')) window.location.href = 'index.html';
+    });
+  </script>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KisanBuddhiमान — AI Price Intelligence for Farmers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Index-only refinements */
+    .app-layout { position: relative; }
+
+    /* Ticker label override for price ticker */
+    .price-ticker-container .ticker-label {
+      padding: 0 1rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--g800);
+      white-space: nowrap;
+      border-right: 1px solid var(--border);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      background: var(--g50);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Section spacing */
+    .section > *:last-child { margin-bottom: 0; }
+
+    /* Scheme grid base */
+    #mh-schemes-grid .scheme-card { min-width: 0; }
+
+    /* Ensure all form controls are contained */
+    .section select,
+    .section input[type="number"],
+    .section input[type="text"] {
+      max-width: 100%;
+    }
+
+    /* Research grid */
+    #section-ai-research .grid-2 > * { min-width: 0; overflow: hidden; }
+
+    /* Fix grid-column span on narrow screens */
+    @media (max-width: 768px) {
+      .recommendations-grid > [style*="grid-column"] { grid-column: 1 !important; }
+      #aiExplanationBox { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Offline Banner -->
+<div id="offline-banner">
+  ⚠️ <span id="offline-msg">ML Service starting up — using quick estimates</span>
+  <button class="btn btn-sm btn-saffron" onclick="checkStatus()" style="margin-left:auto">Retry</button>
+</div>
+
+<div class="app-layout">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🌾</span>
+      <div class="logo-title">KisanBuddhiमान</div>
+      <div class="logo-sub">AI Price Intelligence</div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <div class="nav-item active" data-section="dashboard">
+        <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+      </div>
+      <div class="nav-item" data-section="market-intel">
+        <span class="nav-icon">📈</span><span class="nav-label">Market Intelligence</span>
+      </div>
+      <div class="nav-item" data-section="alerts">
+        <span class="nav-icon">🚨</span><span class="nav-label">Alerts</span>
+        <span class="nav-badge" id="alert-count">0</span>
+      </div>
+      <div class="nav-item" data-section="crop-rec">
+        <span class="nav-icon">🌱</span><span class="nav-label">Crop Advisor</span>
+      </div>
+      <div class="nav-item" data-section="storage-profit">
+        <span class="nav-icon">📦</span><span class="nav-label">Storage & Profit Hub</span>
+      </div>
+      <div class="nav-item" data-section="weather">
+        <span class="nav-icon">🌦️</span><span class="nav-label">Weather Impact</span>
+      </div>
+      <div class="nav-item" data-section="msp">
+        <span class="nav-icon">⚖️</span><span class="nav-label">MSP Protection</span>
+      </div>
+      <div class="nav-item" data-section="ai-research">
+        <span class="nav-icon">🔬</span><span class="nav-label">AI Research</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar">👨‍🌾</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name-display">Farmer</div>
+          <div id="user-email-display" style="font-size:0.68rem;opacity:0.7;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+        </div>
+        <button class="btn-logout" id="logout-btn" title="Logout">⏻</button>
+      </div>
+      <button class="lang-toggle" id="lang-toggle" onclick="toggleLanguage()">
+        🌐 <span id="lang-label">हिंदी में देखें</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <div class="main-content">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-status">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">Checking...</span>
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="window.print()" title="Export PDF">🖨️</button>
+    </div>
+
+    <div class="page-content">
+
+      <!-- ═══ DASHBOARD ═══ -->
+      <section class="section active" id="section-dashboard">
+
+        <!-- Price Ticker -->
+        <div class="price-ticker-container mb-16">
+          <div class="ticker-label">📊 Live Prices</div>
+          <div class="ticker-track" id="price-ticker">
+            <span class="ticker-item">Loading prices...</span>
+          </div>
+        </div>
+
+        <!-- Dashboard Panels -->
+        <div class="dashboard-panels-grid mb-16">
+
+          <!-- Hero Price Card -->
+          <div class="card dashboard-hero-card glass-card" id="hero-price-card">
+            <div class="card-title">🧅 Current Market Price</div>
+            <div class="hero-crop-name" id="hero-crop">🧅 Onion</div>
+            <div class="hero-price" id="hero-current-price">₹—</div>
+            <div class="hero-mandi" id="hero-mandi">📍 Lasalgaon Mandi</div>
+            <div class="hero-badges" id="hero-badges"></div>
+            <button class="btn btn-primary mt-8" onclick="navigateTo('market-intel')">📈 Full Analysis</button>
+          </div>
+
+          <!-- Weather Intelligence -->
+          <div class="card glass-card weather-panel" id="dashboard-weather">
+            <div class="card-title">🌦️ Weather Intelligence</div>
+            <div class="wx-grid">
+              <div class="wx-item"><span id="wx-temp">—</span><label>Temp</label></div>
+              <div class="wx-item"><span id="wx-humid">—</span><label>Humidity</label></div>
+              <div class="wx-item"><span id="wx-rain">—</span><label>Rain</label></div>
+              <div class="wx-item"><span id="wx-wind">—</span><label>Wind</label></div>
+            </div>
+            <div class="wx-alert ok" id="wx-crop-alert">Fetching live weather...</div>
+          </div>
+
+          <!-- Profit & Risk Snapshot -->
+          <div class="card glass-card profit-risk-panel" id="dashboard-profit-risk">
+            <div class="card-title">💰 Profit & Risk Snapshot</div>
+            <div class="pnl-grid">
+              <div class="pnl-item">
+                <div class="pnl-val" id="pnl-profit">₹—</div>
+                <div class="pnl-label">Est. Profit/Qtl</div>
+              </div>
+              <div class="pnl-item">
+                <div class="pnl-val" id="pnl-risk">—</div>
+                <div class="pnl-label">Risk Level</div>
+              </div>
+              <div class="pnl-item">
+                <div class="pnl-val action-badge wait" id="pnl-action">—</div>
+                <div class="pnl-label">Action</div>
+              </div>
+            </div>
+            <a href="#" onclick="navigateTo('storage-profit');return false;" style="font-size:0.8rem;color:var(--g600)">View full analysis →</a>
+          </div>
+
+        </div>
+
+        <!-- XAI Center -->
+        <div class="card glass-card xai-center mb-16" id="xai-center">
+          <div class="card-title">🤖 Explainable AI Center</div>
+          <div class="xai-tabs">
+            <button class="xai-tab active" onclick="switchXAITab('quick')">⚡ Quick Insights</button>
+            <button class="xai-tab" onclick="switchXAITab('research')">🔬 Research Mode</button>
+          </div>
+          <div id="xai-quick" class="xai-panel active">
+            <canvas id="shap-chart" height="200"></canvas>
+            <div id="shap-factors"></div>
+            <p class="xai-note" id="xai-note-text">Run a price prediction first to see AI explanations here.</p>
+          </div>
+          <div id="xai-research" class="xai-panel">
+            <div class="research-model-info">
+              <strong>Model:</strong> Gradient Boosting (XGBoost GBM)<br>
+              <strong>Training data:</strong> AGMARKNET 2024–25, ~1M+ records<br>
+              <strong>Features used:</strong> 12 input variables (season, mandi, arrivals, MSP, weather, month, year, etc.)
+            </div>
+            <div id="feature-importance-table"></div>
+            <div id="confidence-explanation" style="font-size:0.85rem;margin:0.75rem 0;padding:0.75rem;background:var(--g50);border-radius:8px"></div>
+            <div class="hindi-box">
+              <div class="hindi-label">AI क्यों यह कहता है? (Why does AI say this?)</div>
+              <div id="xai-hindi-explanation">AI मॉडल पिछले 1 लाख से अधिक मंडी मूल्य रिकॉर्ड का विश्लेषण करके आपको सबसे सटीक मूल्य पूर्वानुमान देता है।</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MH Schemes -->
+        <div class="card mb-16" id="mh-schemes-card">
+          <div class="card-title">🏛️ Maharashtra Government Schemes</div>
+          <div id="mh-schemes-grid" class="grid-auto"></div>
+        </div>
+
+        <!-- Quick MSP Check -->
+        <div class="card mb-16">
+          <div class="card-title">⚡ Quick MSP Price Check</div>
+          <div class="grid-2 gap-12">
+            <div class="form-group">
+              <label class="form-label">Crop</label>
+              <select class="form-control" id="qc-crop">
+                <option value="onion">Onion / प्याज</option>
+                <option value="wheat">Wheat / गेहूं</option>
+                <option value="rice">Rice / चावल</option>
+                <option value="soybean">Soybean / सोयाबीन</option>
+                <option value="cotton">Cotton / कपास</option>
+                <option value="tomato">Tomato / टमाटर</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Your Selling Price (₹/quintal)</label>
+              <input type="number" class="form-control" id="qc-price" placeholder="e.g. 1800" oninput="quickMSPCheck()" />
+            </div>
+          </div>
+          <div class="quick-check-result" id="qc-result"></div>
+        </div>
+
+        <!-- Alerts Ticker -->
+        <div class="ticker-wrap">
+          <div class="ticker-label">🔔 Live Alerts</div>
+          <div class="ticker-content" id="ticker-content">Loading market alerts...</div>
+        </div>
+
+      </section>
+
+      <!-- ═══ MARKET INTELLIGENCE ═══ -->
+      <section class="section" id="section-market-intel">
+        <div class="section-header">
+          <div class="section-icon">📈</div>
+          <div>
+            <div class="section-title">Market Intelligence</div>
+            <div class="section-sub">Price Forecast · Sell Timing · Mandi Compare</div>
+          </div>
+        </div>
+        <div class="inner-tabs">
+          <button class="inner-tab active" data-inner="price-forecast">📊 Price Forecast</button>
+          <button class="inner-tab" data-inner="sell-timing">⏰ Sell Timing</button>
+          <button class="inner-tab" data-inner="mandi-compare">🏪 Mandi Compare</button>
+        </div>
+
+        <!-- Price Forecast -->
+        <div id="inner-price-forecast" class="inner-panel active">
+          <div class="grid-2 gap-16">
+            <div class="card">
+              <div class="card-title">🔍 Prediction Inputs</div>
+              <div id="pf-price-banner" class="price-auto-banner hidden"></div>
+              <div class="form-group mb-12">
+                <label class="form-label">Crop / Commodity</label>
+                <select class="form-control" id="pf-crop" onchange="onCropMandiChange('pf')">
+                  <option value="onion">Onion / कांदा 🧅</option>
+                </select>
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Mandi</label>
+                <select class="form-control" id="pf-mandi" onchange="onCropMandiChange('pf')">
+                  <option value="lasalgaon">Lasalgaon APMC (Nashik)</option>
+                </select>
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Month</label>
+                <select class="form-control" id="pf-month">
+                  <option value="1">January</option><option value="2">February</option>
+                  <option value="3">March</option><option value="4">April</option>
+                  <option value="5" selected>May</option><option value="6">June</option>
+                  <option value="7">July</option><option value="8">August</option>
+                  <option value="9">September</option><option value="10">October</option>
+                  <option value="11">November</option><option value="12">December</option>
+                </select>
+              </div>
+              <div class="form-group mb-16">
+                <label class="form-label">Current/Last Price (₹/quintal) <span id="pf-price-src" style="font-size:0.68rem;color:var(--g600);font-weight:600"></span></label>
+                <input type="number" class="form-control" id="pf-prev-price" placeholder="Auto-fetching..." />
+              </div>
+              <button class="btn btn-primary btn-lg w-full" onclick="predictPrice()" id="pf-btn">🔮 Predict Price</button>
+            </div>
+
+            <div id="pf-results" class="hidden">
+              <div class="card mb-12">
+                <div class="card-title">📊 Prediction Result</div>
+                <div class="price-big" id="pf-price">₹—</div>
+                <div class="price-unit">per quintal</div>
+                <div class="confidence-range mt-8">
+                  <span id="pf-low">₹—</span>
+                  <div class="range-bar"><div class="range-fill" id="pf-range-fill" style="left:10%;width:80%"></div></div>
+                  <span id="pf-high">₹—</span>
+                </div>
+                <div class="flex-center gap-8 mt-12">
+                  <span id="pf-trend-badge" class="badge badge-green">→ Stable</span>
+                  <span id="pf-vol-badge" class="badge badge-gray">Volatility: Low</span>
+                  <span id="pf-fallback-badge" class="badge badge-saffron hidden">⚡ JS Estimate</span>
+                </div>
+              </div>
+              <div class="card mb-12">
+                <div class="card-title">📅 4-Week Forecast</div>
+                <div class="chart-wrap"><canvas id="chart-price-forecast"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-title">🧠 Why this price?</div>
+                <div id="pf-xai-bars"></div>
+                <button class="xai-toggle-btn" onclick="toggleXAI('pf-xai-panel')">▼ Show Details</button>
+                <div class="xai-panel" id="pf-xai-panel"><div id="pf-xai-detail"></div></div>
+              </div>
+            </div>
+
+            <div id="pf-skeleton" class="hidden">
+              <div class="card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-card"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sell Timing -->
+        <div id="inner-sell-timing" class="inner-panel">
+          <div class="grid-2 gap-16">
+            <div class="card">
+              <div class="card-title">📋 Selling Details</div>
+              <div id="st-price-banner" class="price-auto-banner hidden"></div>
+              <div class="form-group mb-12">
+                <label class="form-label">Crop</label>
+                <select class="form-control" id="st-crop" onchange="onCropMandiChange('st')">
+                  <option value="onion">Onion / कांदा 🧅</option>
+                </select>
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Mandi</label>
+                <select class="form-control" id="st-mandi" onchange="onCropMandiChange('st')">
+                  <option value="lasalgaon">Lasalgaon APMC (Nashik)</option>
+                </select>
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Current Price (₹/quintal) <span id="st-price-src" style="font-size:0.68rem;color:var(--g600);font-weight:600"></span></label>
+                <input type="number" class="form-control" id="st-price" placeholder="Auto-fetching..." />
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Quantity (quintals)</label>
+                <input type="number" class="form-control" id="st-qty" placeholder="e.g. 50" value="50" />
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Storage Cost (₹/quintal/week)</label>
+                <input type="number" class="form-control" id="st-storage" placeholder="e.g. 150" value="150" />
+              </div>
+              <div class="form-group mb-16">
+                <label class="form-label">Max Weeks Willing to Wait</label>
+                <input type="number" class="form-control" id="st-weeks" placeholder="e.g. 8" value="8" min="1" max="26" />
+              </div>
+              <button class="btn btn-primary btn-lg w-full" onclick="getSellTiming()" id="st-btn">⏰ Get Recommendation</button>
+            </div>
+
+            <div id="st-results" class="hidden">
+              <div id="st-decision-card" class="decision-card hold mb-12">
+                <div class="decision-icon" id="st-icon">🤔</div>
+                <div class="decision-label" id="st-label">—</div>
+                <div class="decision-sub" id="st-sub">—</div>
+              </div>
+              <div class="card mb-12">
+                <div class="card-title">📅 Week Timeline</div>
+                <div class="timeline-strip" id="st-timeline"></div>
+              </div>
+              <div class="profit-compare mb-12">
+                <div class="profit-card sell-now">
+                  <div class="profit-label">Sell Now</div>
+                  <div class="profit-amount" id="st-sell-now">₹—</div>
+                </div>
+                <div class="profit-card sell-later">
+                  <div class="profit-label">Sell at Optimal</div>
+                  <div class="profit-amount" id="st-sell-later">₹—</div>
+                </div>
+              </div>
+              <div class="card mb-12">
+                <div class="card-title">⚠️ Risk Meter</div>
+                <div class="gauge-wrap">
+                  <svg class="gauge-svg" width="160" height="90" viewBox="0 0 160 90">
+                    <path class="gauge-track" d="M 20 80 A 60 60 0 0 1 140 80" />
+                    <path class="gauge-fill" id="st-gauge-fill" d="M 20 80 A 60 60 0 0 1 140 80" stroke="#4CAF50" stroke-dasharray="188.5" stroke-dashoffset="188.5" />
+                    <text class="gauge-label" x="80" y="75" text-anchor="middle" fill="#212121" id="st-risk-val">0%</text>
+                  </svg>
+                  <div class="gauge-sub" id="st-risk-label">Low Risk</div>
+                </div>
+              </div>
+              <div class="card" style="background:var(--amber-lt);border:1px solid var(--amber)">
+                <div class="card-title" style="color:var(--amber-dk)">💡 Explanation</div>
+                <div id="st-explanation" style="font-size:0.88rem;line-height:1.6"></div>
+                <div class="hindi-box mt-12">
+                  <div class="hindi-label">भाषा / Hindi</div>
+                  <div class="hindi-text" id="st-hindi"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mandi Compare -->
+        <div id="inner-mandi-compare" class="inner-panel">
+          <div class="section-header">
+            <div class="section-icon">🏪</div>
+            <div>
+              <div class="section-title">Nearest Mandi Finder</div>
+              <div class="section-sub">GPS-based top 3 nearest mandis with full profit & expense breakdown</div>
+            </div>
+          </div>
+          <div class="location-pill mb-16" id="nm-location-pill">
+            <span class="loc-icon">📍</span>
+            <span id="nm-loc-text">Location not detected</span>
+            <button class="btn btn-sm btn-primary" onclick="detectLocation('nm')" id="nm-loc-btn">📡 Detect My Location</button>
+          </div>
+          <input type="hidden" id="nm-lat" /><input type="hidden" id="nm-lon" />
+          <div class="grid-2 gap-16">
+            <div class="card">
+              <div class="card-title">📋 Selling Details</div>
+              <div class="form-group mb-12">
+                <label class="form-label">Crop to Sell</label>
+                <select class="form-control" id="nm-crop">
+                  <option value="onion">Onion / प्याज</option>
+                  <option value="wheat">Wheat / गेहूं</option>
+                  <option value="rice">Rice / चावल</option>
+                  <option value="soybean">Soybean / सोयाबीन</option>
+                  <option value="cotton">Cotton / कपास</option>
+                  <option value="tomato">Tomato / टमाटर</option>
+                  <option value="potato">Potato / आलू</option>
+                  <option value="maize">Maize / मक्का</option>
+                </select>
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Quantity (quintals)</label>
+                <input type="number" class="form-control" id="nm-qty" placeholder="e.g. 50" value="50" />
+              </div>
+              <div class="form-group mb-16">
+                <label class="form-label">Vehicle Type</label>
+                <select class="form-control" id="nm-vehicle">
+                  <option value="tractor">Tractor (₹12/km)</option>
+                  <option value="truck">Truck (₹18/km)</option>
+                  <option value="auto">Auto/Tempo (₹8/km)</option>
+                  <option value="cycle">Cycle Cart (₹2/km)</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-lg w-full" onclick="getNearestMandis()" id="nm-btn">🗺️ Find Top 3 Nearest Mandis</button>
+              <div class="alert-card info mt-12">
+                <div class="alert-icon">ℹ️</div>
+                <div class="alert-body" style="font-size:0.8rem">No current price needed — AI estimates from seasonal data. Click "Detect My Location" first.</div>
+              </div>
+            </div>
+            <div id="nm-results" class="hidden">
+              <div class="card mb-12" style="background:linear-gradient(135deg,var(--g800),var(--g600));color:white;border:none">
+                <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:0.8">🏆 Best Choice</div>
+                <div style="font-family:var(--font-display);font-size:1.25rem;font-weight:800;margin-top:4px" id="nm-best-name">—</div>
+                <div style="font-size:0.83rem;opacity:0.85;margin-top:4px" id="nm-best-sub">—</div>
+                <div style="font-family:var(--font-display);font-size:1.7rem;font-weight:800;margin-top:7px" id="nm-best-net">₹—</div>
+                <div style="font-size:0.76rem;opacity:0.75">Estimated Net Revenue</div>
+              </div>
+              <div id="nm-mandi-cards" class="mb-12"></div>
+              <div class="card mb-12">
+                <div class="card-title">📊 Net Revenue Comparison</div>
+                <div class="chart-wrap-sm"><canvas id="chart-nm-compare"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ ALERTS ═══ -->
+      <section class="section" id="section-alerts">
+        <div class="section-header">
+          <div class="section-icon">🚨</div>
+          <div>
+            <div class="section-title">Alerts & Distress Prevention</div>
+            <div class="section-sub">Real-time market warnings and MSP protection alerts</div>
+          </div>
+        </div>
+        <div class="card mb-16">
+          <div class="card-title">🔍 Check Alerts</div>
+          <div class="grid-3 gap-12 mb-12">
+            <div class="form-group">
+              <label class="form-label">Crop</label>
+              <select class="form-control" id="al-crop">
+                <option value="onion">Onion</option><option value="wheat">Wheat</option>
+                <option value="rice">Rice</option><option value="soybean">Soybean</option>
+                <option value="cotton">Cotton</option><option value="tomato">Tomato</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mandi</label>
+              <select class="form-control" id="al-mandi">
+                <option value="lasalgaon">Lasalgaon APMC (Nashik)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Current Price (₹/quintal)</label>
+              <input type="number" class="form-control" id="al-price" placeholder="e.g. 1800" value="1800" />
+            </div>
+          </div>
+          <div class="grid-2 gap-12 mb-16">
+            <div class="form-group">
+              <label class="form-label">State</label>
+              <select class="form-control" id="al-state">
+                <option value="maharashtra">Maharashtra</option>
+                <option value="punjab">Punjab</option>
+                <option value="madhya pradesh">Madhya Pradesh</option>
+                <option value="gujarat">Gujarat</option>
+                <option value="rajasthan">Rajasthan</option>
+                <option value="uttar pradesh">Uttar Pradesh</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Month</label>
+              <select class="form-control" id="al-month">
+                <option value="1">January</option><option value="2">February</option>
+                <option value="3">March</option><option value="4">April</option>
+                <option value="5" selected>May</option><option value="6">June</option>
+                <option value="7">July</option><option value="8">August</option>
+                <option value="9">September</option><option value="10">October</option>
+                <option value="11">November</option><option value="12">December</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-danger btn-lg" onclick="checkAlerts()" id="al-btn">🚨 Check Alerts</button>
+        </div>
+        <div id="al-results" class="hidden">
+          <div class="urgent-banner" id="al-urgent-banner">⛔ AVOID SELLING — Price is critically low. Seek government procurement!</div>
+          <div id="al-cards" class="mb-16"></div>
+          <div class="card mb-12">
+            <div class="card-title">📊 Price vs MSP Comparison</div>
+            <div class="msp-compare" id="al-msp-compare"></div>
+          </div>
+          <div class="hindi-box">
+            <div class="hindi-label">भाषा / Hindi Message</div>
+            <div class="hindi-text" id="al-hindi"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ CROP ADVISOR ═══ -->
+      <section class="section" id="section-crop-rec">
+        <div class="section-header">
+          <div class="section-icon">🌱</div>
+          <div>
+            <div class="section-title">Smart Crop Advisor</div>
+            <div class="section-sub">AI auto-fetches soil & weather from your location — just pick season & land</div>
+          </div>
+        </div>
+        <div class="location-pill mb-16" id="cr-location-pill">
+          <span class="loc-icon">📍</span>
+          <span id="cr-loc-text">Location not detected</span>
+          <button class="btn btn-sm btn-primary" onclick="detectLocation('cr')" id="cr-loc-btn">📡 Detect My Location</button>
+        </div>
+        <input type="hidden" id="cr-lat" /><input type="hidden" id="cr-lon" />
+        <div class="grid-2 gap-16">
+          <div class="card">
+            <div class="card-title">🌾 What do you want to grow?</div>
+            <div class="auto-data-panel mb-16" id="cr-auto-panel">
+              <div class="auto-data-title">🤖 Auto-fetched from your location</div>
+              <div class="auto-data-grid" id="cr-auto-grid">
+                <div class="auto-data-item skeleton" style="height:52px"></div>
+                <div class="auto-data-item skeleton" style="height:52px"></div>
+                <div class="auto-data-item skeleton" style="height:52px"></div>
+                <div class="auto-data-item skeleton" style="height:52px"></div>
+                <div class="auto-data-item skeleton" style="height:52px"></div>
+                <div class="auto-data-item skeleton" style="height:52px"></div>
+              </div>
+            </div>
+            <div class="form-group mb-12">
+              <label class="form-label">Season / मौसम</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <label class="season-btn" id="season-kharif">
+                  <input type="radio" name="cr-season-radio" value="kharif" checked onchange="selectSeason('kharif')" />
+                  <span>☀️ Kharif<br><small>खरीफ (Jun–Oct)</small></span>
+                </label>
+                <label class="season-btn" id="season-rabi">
+                  <input type="radio" name="cr-season-radio" value="rabi" onchange="selectSeason('rabi')" />
+                  <span>❄️ Rabi<br><small>रबी (Nov–Mar)</small></span>
+                </label>
+              </div>
+            </div>
+            <div class="form-group mb-12">
+              <label class="form-label">Land Area (acres) / भूमि क्षेत्र</label>
+              <input type="number" class="form-control" id="cr-land" placeholder="e.g. 2" value="2" min="0.1" step="0.5" />
+            </div>
+            <div class="form-group mb-16">
+              <label class="form-label">Farming Experience</label>
+              <select class="form-control" id="cr-experience">
+                <option value="beginner">Beginner (0–3 years)</option>
+                <option value="intermediate" selected>Intermediate (3–10 years)</option>
+                <option value="expert">Expert (10+ years)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-lg w-full" onclick="getSmartCropRec()" id="cr-btn">🌱 Recommend Best Crops</button>
+          </div>
+
+          <div id="cr-results" class="hidden">
+            <div class="card mb-12" id="cr-context-card" style="background:var(--g50);border:1px solid var(--g100)">
+              <div class="card-title text-green">📍 Your Location Profile</div>
+              <div id="cr-context-grid" class="auto-data-grid"></div>
+            </div>
+            <div class="card mb-12">
+              <div class="card-title">🏆 Top 5 Recommended Crops</div>
+              <div class="grid-auto" id="cr-crop-cards"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">📊 Expected Profit Ranking</div>
+              <div class="chart-wrap-sm"><canvas id="chart-crop-ranking"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ STORAGE & PROFIT HUB ═══ -->
+      <section class="section" id="section-storage-profit">
+        <div class="section-header">
+          <div class="section-icon">📦</div>
+          <div>
+            <div class="section-title">Storage & Profit Hub</div>
+            <div class="section-sub">Storage Advisor · Profit Dashboard · Arrival Intel</div>
+          </div>
+        </div>
+        <div class="inner-tabs">
+          <button class="inner-tab active" data-inner="storage">📦 Storage Advisor</button>
+          <button class="inner-tab" data-inner="profit">💰 Profit Dashboard</button>
+          <button class="inner-tab" data-inner="arrival">🌾 Arrival Intel</button>
+        </div>
+
+        <!-- Storage -->
+        <div id="inner-storage" class="inner-panel active">
+          <div class="grid-2 gap-16">
+            <div class="card">
+              <div class="card-title">📋 Storage Details</div>
+              <div id="sa-price-banner" class="price-auto-banner hidden"></div>
+              <div class="form-group mb-12">
+                <label class="form-label">Crop</label>
+                <select class="form-control" id="sa-crop" onchange="onCropMandiChange('sa')">
+                  <option value="onion">Onion / कांदा 🧅</option>
+                </select>
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Current Price (₹/quintal) <span id="sa-price-src" style="font-size:0.68rem;color:var(--g600);font-weight:600"></span></label>
+                <input type="number" class="form-control" id="sa-price" placeholder="Auto-fetching..." />
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Quantity (quintals)</label>
+                <input type="number" class="form-control" id="sa-qty" placeholder="e.g. 50" value="50" />
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Storage Cost (₹/quintal/week)</label>
+                <input type="number" class="form-control" id="sa-storage" placeholder="e.g. 150" value="150" />
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Max Weeks</label>
+                <input type="number" class="form-control" id="sa-max-weeks" placeholder="e.g. 12" value="12" />
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Perishable?</label>
+                <div class="toggle-wrap">
+                  <label class="toggle">
+                    <input type="checkbox" id="sa-perishable" onchange="toggleShelfLife()" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                  <span style="font-size:0.88rem">Yes / No</span>
+                </div>
+              </div>
+              <div class="form-group mb-16 hidden" id="sa-shelf-group">
+                <label class="form-label">Shelf Life (days)</label>
+                <input type="number" class="form-control" id="sa-shelf" placeholder="e.g. 14" value="14" />
+              </div>
+              <button class="btn btn-primary btn-lg w-full" onclick="analyzeStorage()" id="sa-btn">📦 Analyze Storage</button>
+            </div>
+
+            <div id="sa-results" class="hidden">
+              <div class="card mb-12 text-center">
+                <div class="card-title">⏱️ Recommended Hold</div>
+                <div style="font-family:var(--font-display);font-size:3.2rem;font-weight:800;color:var(--g800)" id="sa-weeks-big">—</div>
+                <div class="text-muted">weeks</div>
+                <div id="sa-urgency-badge" class="badge badge-green mt-8"></div>
+              </div>
+              <div class="card mb-12">
+                <div class="card-title">💰 Cost vs Gain</div>
+                <table style="width:100%;font-size:0.86rem;border-collapse:collapse">
+                  <tr style="background:var(--g50)"><th style="padding:8px;text-align:left">Item</th><th style="padding:8px;text-align:right">Amount</th></tr>
+                  <tr><td style="padding:8px">Storage Cost</td><td style="padding:8px;text-align:right;color:var(--red);font-weight:700" id="sa-cost">—</td></tr>
+                  <tr><td style="padding:8px">Expected Price Gain</td><td style="padding:8px;text-align:right;color:var(--g800);font-weight:700" id="sa-gain">—</td></tr>
+                  <tr style="border-top:2px solid var(--border)"><td style="padding:8px;font-weight:700">Net Benefit</td><td style="padding:8px;text-align:right;font-weight:800;font-size:0.97rem" id="sa-net">—</td></tr>
+                </table>
+              </div>
+              <div class="card mb-12">
+                <div class="card-title">📈 Break-even Chart</div>
+                <div class="chart-wrap-sm"><canvas id="chart-storage-breakeven"></canvas></div>
+              </div>
+              <div id="sa-perish-warning" class="alert-card caution hidden">
+                <div class="alert-icon">⚠️</div>
+                <div class="alert-body"><div class="alert-title">Perishability Warning</div><div class="alert-msg" id="sa-perish-msg"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profit -->
+        <div id="inner-profit" class="inner-panel">
+          <div class="grid-2 gap-16">
+            <div class="card">
+              <div class="card-title">📋 Profit Inputs</div>
+              <div id="pd-price-banner" class="price-auto-banner hidden"></div>
+              <div class="form-group mb-12">
+                <label class="form-label">Crop</label>
+                <select class="form-control" id="pd-crop" onchange="onCropMandiChange('pd')">
+                  <option value="onion">Onion / कांदा 🧅</option>
+                </select>
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Mandi</label>
+                <select class="form-control" id="pd-mandi" onchange="onCropMandiChange('pd')">
+                  <option value="lasalgaon">Lasalgaon APMC (Nashik)</option>
+                </select>
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Current Price (₹/quintal) <span id="pd-price-src" style="font-size:0.68rem;color:var(--g600);font-weight:600"></span></label>
+                <input type="number" class="form-control" id="pd-price" placeholder="Auto-fetching..." />
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Quantity (quintals)</label>
+                <input type="number" class="form-control" id="pd-qty" placeholder="e.g. 50" value="50" />
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Weeks to Wait</label>
+                <input type="number" class="form-control" id="pd-weeks" placeholder="e.g. 4" value="4" />
+              </div>
+              <div class="form-group mb-16">
+                <label class="form-label">Storage Cost (₹/quintal/week)</label>
+                <input type="number" class="form-control" id="pd-storage" placeholder="e.g. 150" value="150" />
+              </div>
+              <button class="btn btn-saffron btn-lg w-full" onclick="getProfitDashboard()" id="pd-btn">💰 Calculate Profit</button>
+            </div>
+
+            <div id="pd-results" class="hidden">
+              <div class="profit-compare mb-12">
+                <div class="profit-card sell-now"><div class="profit-label">Sell Now</div><div class="profit-amount" id="pd-sell-now">₹—</div></div>
+                <div class="profit-card sell-later"><div class="profit-label">Sell Later</div><div class="profit-amount" id="pd-sell-later">₹—</div></div>
+              </div>
+              <div class="card mb-12 text-center" style="background:var(--g50);border:2px solid var(--g100)">
+                <div class="text-muted" style="font-size:0.8rem">Estimated Additional Income using AI</div>
+                <div style="font-family:var(--font-display);font-size:1.9rem;font-weight:800;color:var(--g800)" id="pd-additional">+₹—</div>
+                <div id="pd-improvement" class="badge badge-green mt-8"></div>
+              </div>
+              <div class="card mb-12">
+                <div class="card-title">📊 Income Comparison</div>
+                <div class="chart-wrap-sm"><canvas id="chart-profit-compare"></canvas></div>
+              </div>
+              <div class="card" style="background:var(--amber-lt);border:1px solid var(--amber)">
+                <div class="card-title" style="color:var(--amber-dk)">💡 Recommendation</div>
+                <div id="pd-recommendation" style="font-size:0.88rem;line-height:1.6"></div>
+                <div class="text-muted mt-8" style="font-size:0.78rem">Break-even at week: <strong id="pd-breakeven">—</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arrival Intel -->
+        <div id="inner-arrival" class="inner-panel">
+          <div class="grid-2 gap-16">
+            <div class="card">
+              <div class="card-title">📋 Forecast Parameters</div>
+              <div class="form-group mb-12">
+                <label class="form-label">Crop</label>
+                <select class="form-control" id="af-crop">
+                  <option value="onion">Onion</option><option value="wheat">Wheat</option>
+                  <option value="rice">Rice</option><option value="soybean">Soybean</option>
+                  <option value="cotton">Cotton</option><option value="tomato">Tomato</option>
+                </select>
+              </div>
+              <div class="form-group mb-12">
+                <label class="form-label">Month</label>
+                <select class="form-control" id="af-month">
+                  <option value="1">January</option><option value="2">February</option>
+                  <option value="3">March</option><option value="4">April</option>
+                  <option value="5" selected>May</option><option value="6">June</option>
+                  <option value="7">July</option><option value="8">August</option>
+                  <option value="9">September</option><option value="10">October</option>
+                  <option value="11">November</option><option value="12">December</option>
+                </select>
+              </div>
+              <div class="form-group mb-16">
+                <label class="form-label">Year</label>
+                <input type="number" class="form-control" id="af-year" value="2025" min="2024" max="2030" />
+              </div>
+              <button class="btn btn-primary btn-lg w-full" onclick="getArrivalForecast()" id="af-btn">🌾 Forecast Arrivals</button>
+            </div>
+
+            <div id="af-results" class="hidden">
+              <div class="card mb-12">
+                <div class="card-title">📊 Arrival Level</div>
+                <div class="arrival-bar-wrap"><div class="arrival-bar-fill" id="af-bar" style="width:0%">—</div></div>
+                <div class="flex-between mt-8">
+                  <span class="badge" id="af-level-badge">—</span>
+                  <span class="badge" id="af-impact-badge">—</span>
+                </div>
+              </div>
+              <div class="card mb-12">
+                <div class="card-title">📅 Harvest Calendar</div>
+                <div class="harvest-strip" id="af-harvest-strip"></div>
+              </div>
+              <div class="card" style="background:var(--g50);border:1px solid var(--g100)">
+                <div class="card-title text-green">💡 Explanation</div>
+                <div id="af-explanation" style="font-size:0.88rem;line-height:1.6"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ WEATHER IMPACT ═══ -->
+      <section class="section" id="section-weather">
+        <div class="section-header">
+          <div class="section-icon">🌦️</div>
+          <div>
+            <div class="section-title">Weather Impact Analysis</div>
+            <div class="section-sub">Auto-fetches live weather from your GPS location</div>
+          </div>
+        </div>
+        <div class="location-pill mb-16" id="wi-location-pill">
+          <span class="loc-icon">📍</span>
+          <span id="wi-loc-text">Location not detected</span>
+          <button class="btn btn-sm btn-primary" onclick="detectLocation('wi')" id="wi-loc-btn">📡 Auto-fetch Weather</button>
+        </div>
+        <input type="hidden" id="wi-lat" /><input type="hidden" id="wi-lon" />
+        <div class="grid-2 gap-16">
+          <div class="card">
+            <div class="card-title">🌡️ Weather Parameters</div>
+            <div class="form-group mb-12">
+              <label class="form-label">Crop</label>
+              <select class="form-control" id="wi-crop">
+                <option value="onion">Onion</option><option value="wheat">Wheat</option>
+                <option value="rice">Rice</option><option value="soybean">Soybean</option>
+                <option value="tomato">Tomato</option>
+              </select>
+            </div>
+            <div class="form-group mb-12">
+              <label class="form-label">State</label>
+              <select class="form-control" id="wi-state">
+                <option value="maharashtra">Maharashtra</option>
+                <option value="punjab">Punjab</option>
+                <option value="madhya pradesh">Madhya Pradesh</option>
+                <option value="gujarat">Gujarat</option>
+              </select>
+            </div>
+            <div class="form-group mb-12">
+              <label class="form-label">Rainfall (mm) <span class="slider-val" id="wi-rain-val">50</span></label>
+              <div class="slider-row">
+                <input type="range" id="wi-rain" min="0" max="300" value="50" oninput="document.getElementById('wi-rain-val').textContent=this.value" />
+              </div>
+            </div>
+            <div class="form-group mb-12">
+              <label class="form-label">Temperature (°C) <span class="slider-val" id="wi-temp-val">28</span></label>
+              <div class="slider-row">
+                <input type="range" id="wi-temp" min="10" max="48" value="28" oninput="document.getElementById('wi-temp-val').textContent=this.value" />
+              </div>
+            </div>
+            <div class="form-group mb-16">
+              <label class="form-label">Monsoon Season?</label>
+              <div class="toggle-wrap">
+                <label class="toggle"><input type="checkbox" id="wi-monsoon" /><span class="toggle-slider"></span></label>
+                <span style="font-size:0.88rem">Yes / No</span>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-lg w-full" onclick="checkWeatherImpact()" id="wi-btn">🌦️ Check Weather Impact</button>
+          </div>
+
+          <div id="wi-results" class="hidden">
+            <div class="card mb-12 text-center">
+              <div class="card-title">📉 Price Impact</div>
+              <div style="font-family:var(--font-display);font-size:2.6rem;font-weight:800" id="wi-impact">—</div>
+              <div class="text-muted">Expected price change</div>
+            </div>
+            <div class="card mb-12">
+              <div class="card-title">⚡ Shock Probability</div>
+              <div class="arrival-bar-wrap"><div class="arrival-bar-fill" id="wi-shock-bar" style="width:0%">0%</div></div>
+              <div class="text-muted mt-8" style="font-size:0.8rem" id="wi-shock-val"></div>
+            </div>
+            <div class="card mb-12">
+              <div class="card-title">🌿 Safe Harvest Window</div>
+              <div class="badge badge-green" id="wi-window"></div>
+            </div>
+            <div class="alert-card" id="wi-alert-card">
+              <div class="alert-icon" id="wi-alert-icon">ℹ️</div>
+              <div class="alert-body">
+                <div class="alert-title" id="wi-alert-title">Weather Alert</div>
+                <div class="alert-msg" id="wi-alert-msg"></div>
+              </div>
+            </div>
+            <div class="hindi-box mt-12">
+              <div class="hindi-label">भाषा / Hindi</div>
+              <div class="hindi-text" id="wi-hindi"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ MSP PROTECTION ═══ -->
+      <section class="section" id="section-msp">
+        <div class="section-header">
+          <div class="section-icon">⚖️</div>
+          <div>
+            <div class="section-title">MSP Protection</div>
+            <div class="section-sub">Check if your price is protected by government MSP</div>
+          </div>
+        </div>
+        <div class="grid-2 gap-16">
+          <div class="card">
+            <div class="card-title">⚖️ MSP Check</div>
+            <div class="form-group mb-12">
+              <label class="form-label">Crop</label>
+              <select class="form-control" id="msp-crop" onchange="runMSPCheck()">
+                <option value="onion">Onion / प्याज</option>
+                <option value="wheat">Wheat / गेहूं</option>
+                <option value="rice">Rice / चावल</option>
+                <option value="soybean">Soybean / सोयाबीन</option>
+                <option value="cotton">Cotton / कपास</option>
+                <option value="tomato">Tomato / टमाटर</option>
+                <option value="tur_arhar">Tur/Arhar / तुअर</option>
+                <option value="moong">Moong / मूंग</option>
+                <option value="mustard">Mustard / सरसों</option>
+                <option value="bajra">Bajra / बाजरा</option>
+                <option value="jowar">Jowar / ज्वार</option>
+              </select>
+            </div>
+            <div class="form-group mb-16">
+              <label class="form-label">Your Selling Price (₹/quintal)</label>
+              <input type="number" class="form-control" id="msp-price" placeholder="e.g. 1800" oninput="debouncedMSPCheck()" />
+            </div>
+            <div class="card" style="background:var(--g50)">
+              <div class="card-title">📋 2024-25 MSP Reference</div>
+              <div style="font-size:0.78rem;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px" id="msp-reference-table"></div>
+            </div>
+          </div>
+
+          <div id="msp-results">
+            <div id="msp-below-alert" class="alert-card distress hidden mb-12">
+              <div class="alert-icon">⚠️</div>
+              <div class="alert-body">
+                <div class="alert-title">You are selling BELOW MSP!</div>
+                <div class="alert-msg">Legal protection available. Contact government procurement center.</div>
+              </div>
+            </div>
+            <div id="msp-above-alert" class="alert-card ok hidden mb-12">
+              <div class="alert-icon">✅</div>
+              <div class="alert-body">
+                <div class="alert-title">Price is above MSP</div>
+                <div class="alert-msg" id="msp-above-msg"></div>
+              </div>
+            </div>
+            <div class="card mb-12">
+              <div class="card-title">📊 Price vs MSP</div>
+              <div class="msp-compare" id="msp-bar-compare"></div>
+            </div>
+            <div class="card" style="background:var(--amber-lt);border:1px solid var(--amber)">
+              <div class="card-title" style="color:var(--amber-dk)">💡 Advice</div>
+              <div id="msp-advice" style="font-size:0.9rem;line-height:1.6"></div>
+              <div class="hindi-box mt-12">
+                <div class="hindi-label">भाषा / Hindi</div>
+                <div class="hindi-text" id="msp-hindi"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ AI RESEARCH ═══ -->
+      <section class="section" id="section-ai-research">
+        <div class="section-header">
+          <div class="section-icon">🔬</div>
+          <div>
+            <div class="section-title">Explainable AI Research Center</div>
+            <div class="section-sub">Full transparency into how KisanBuddhiमान's AI makes predictions</div>
+          </div>
+        </div>
+        <div class="grid-2 gap-16">
+          <div class="card">
+            <div class="card-title">🏗️ Model Architecture</div>
+            <div class="research-model-info">
+              <strong>Price Prediction:</strong> XGBoost Gradient Boosting Regressor<br>
+              <strong>Sell Timing:</strong> GradientBoostingClassifier (scikit-learn)<br>
+              <strong>Crop Recommendation:</strong> Random Forest Classifier<br>
+              <strong>Arrival Forecast:</strong> Random Forest Regressor<br>
+              <strong>Trend Model:</strong> SARIMAX (statsmodels)<br>
+              <strong>Training data:</strong> AGMARKNET 2024–25, ~1M+ records<br>
+              <strong>Features:</strong> 12 variables per prediction
+            </div>
+            <div class="card-title mt-12">📊 Feature Importance</div>
+            <div id="feature-importance-table-research"></div>
+            <div class="chart-wrap-sm mt-12"><canvas id="chart-feature-importance"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📚 Data Sources</div>
+            <div style="font-size:0.84rem;line-height:1.85">
+              <div class="mb-8">📊 <strong>AGMARKNET</strong> — Ministry of Agriculture, India. Historical mandi prices 2024–25.</div>
+              <div class="mb-8">🌦️ <strong>Open-Meteo API</strong> — Free weather data (temperature, humidity, rainfall, wind).</div>
+              <div class="mb-8">🏛️ <strong>MSP Data</strong> — Ministry of Agriculture, Government of India (2024–25 rates).</div>
+              <div class="mb-8">🗺️ <strong>Nominatim / OpenStreetMap</strong> — Reverse geocoding for location names.</div>
+            </div>
+            <div class="card-title mt-12">📖 Glossary</div>
+            <div style="font-size:0.8rem;line-height:1.8">
+              <div><strong>SHAP</strong> — SHapley Additive exPlanations: shows how much each feature contributed to a prediction.</div>
+              <div class="mt-8"><strong>Gradient Boosting</strong> — An ensemble ML method that builds many decision trees sequentially to improve accuracy.</div>
+              <div class="mt-8"><strong>Confidence Interval</strong> — The range within which the actual price is expected to fall (e.g., 90% confidence).</div>
+              <div class="mt-8"><strong>Volatility</strong> — How much a crop's price fluctuates over time. High volatility = higher risk.</div>
+              <div class="mt-8"><strong>MSP</strong> — Minimum Support Price: government-guaranteed minimum price for notified crops.</div>
+            </div>
+            <div class="hindi-box mt-12">
+              <div class="hindi-label">AI क्यों यह कहता है?</div>
+              <div style="font-size:0.84rem;line-height:1.6">हमारा AI मॉडल पिछले 1 लाख से अधिक मंडी मूल्य रिकॉर्ड का विश्लेषण करके आपको सबसे सटीक मूल्य पूर्वानुमान देता है। SHAP तकनीक से हम बताते हैं कि कौन सा कारक मूल्य को कितना प्रभावित करता है।</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- end page-content -->
+  </div><!-- end main-content -->
+</div><!-- end app-layout -->
+
+<!-- Mobile Tab Bar -->
+<div class="mobile-nav-bar">
+  <div class="mobile-tab active" data-section="dashboard"><div class="tab-icon">🏠</div><span>Home</span></div>
+  <div class="mobile-tab" data-section="market-intel"><div class="tab-icon">📈</div><span>Market</span></div>
+  <div class="mobile-tab" data-section="alerts"><div class="tab-icon">🚨</div><span>Alerts</span></div>
+  <div class="mobile-tab" data-section="crop-rec"><div class="tab-icon">🌱</div><span>Crops</span></div>
+  <div class="mobile-tab" data-section="msp"><div class="tab-icon">⚖️</div><span>MSP</span></div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="mh_crops_mandis.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
